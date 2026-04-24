@@ -14,6 +14,7 @@
 #include <any>
 #include <limits>
 #include <vector>
+#include <optional>
 
 namespace Acts {
 
@@ -44,19 +45,23 @@ class SpacePointData {
   float x(const std::size_t idx) const;
   float y(const std::size_t idx) const;
   float z(const std::size_t idx) const;
+  std::optional<float> t(const std::size_t idx) const;
   float radius(const std::size_t idx) const;
   float phi(const std::size_t idx) const;
   float varianceZ(const std::size_t idx) const;
   float varianceR(const std::size_t idx) const;
+  std::optional<float> varianceT(const std::size_t idx) const;
 
   /// @brief Setters
   void setX(const std::size_t idx, const float value);
   void setY(const std::size_t idx, const float value);
   void setZ(const std::size_t idx, const float value);
+  void setT(const std::size_t idx, const std::optional<float> value);
   void setRadius(const std::size_t idx, const float value);
   void setPhi(const std::size_t idx, const float value);
   void setVarianceZ(const std::size_t idx, const float value);
   void setVarianceR(const std::size_t idx, const float value);
+  void setVarianceT(const std::size_t idx, const std::optional<float> value);
 
   /// @brief Resize vectors
   void resize(const std::size_t n, bool resizeDynamic = false);
@@ -84,10 +89,12 @@ class SpacePointData {
   std::vector<float> m_x{};
   std::vector<float> m_y{};
   std::vector<float> m_z{};
+  std::vector<std::optional<float>> m_t{};
   std::vector<float> m_radius{};
   std::vector<float> m_phi{};
   std::vector<float> m_varianceR{};
   std::vector<float> m_varianceZ{};
+  std::vector<std::optional<float>> m_varianceT{};
 
   /// dynamic variables
   std::vector<Acts::Vector3> m_topStripVector{};

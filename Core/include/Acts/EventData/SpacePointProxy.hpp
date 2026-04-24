@@ -16,6 +16,7 @@
 #include <iostream>
 #include <string_view>
 #include <type_traits>
+#include <optional>
 
 namespace Acts {
 
@@ -36,10 +37,12 @@ class SpacePointProxy {
   float x() const;
   float y() const;
   float z() const;
+  std::optional<float> t() const;
   float phi() const;
   float radius() const;
   float varianceR() const;
   float varianceZ() const;
+  std::optional<float> varianceT() const;
 
   const Acts::Vector3& topStripVector() const;
   const Acts::Vector3& bottomStripVector() const;

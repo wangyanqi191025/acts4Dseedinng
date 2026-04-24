@@ -41,6 +41,11 @@ float SpacePointProxy<container_t>::z() const {
 }
 
 template <typename container_t>
+std::optional<float> SpacePointProxy<container_t>::t() const {
+  return container().t(m_index);
+}
+
+template <typename container_t>
 float SpacePointProxy<container_t>::phi() const {
   return container().phi(m_index);
 }
@@ -58,6 +63,11 @@ float SpacePointProxy<container_t>::varianceR() const {
 template <typename container_t>
 float SpacePointProxy<container_t>::varianceZ() const {
   return container().varianceZ(m_index);
+}
+
+template <typename container_t>
+std::optional<float> SpacePointProxy<container_t>::varianceT() const {
+  return container().varianceT(m_index);
 }
 
 template <typename container_t>

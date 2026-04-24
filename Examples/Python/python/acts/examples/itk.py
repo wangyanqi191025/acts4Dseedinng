@@ -298,7 +298,7 @@ def buildITkGeometry(
 
 
 def itkSeedingAlgConfig(
-    inputSpacePointsType: InputSpacePointsType, highOccupancyConfig=False
+    inputSpacePointsType: InputSpacePointsType, highOccupancyConfig=False, do4DSeeding =False, timingSeedingConfig = [False,0.11,False,0.1]
 ):
     assert isinstance(inputSpacePointsType, InputSpacePointsType)
 
@@ -544,6 +544,8 @@ def itkSeedingAlgConfig(
         seedConfirmation=seedConfirmation,
         centralSeedConfirmationRange=centralSeedConfirmationRange,
         forwardSeedConfirmationRange=forwardSeedConfirmationRange,
+        applyDoubletTimeCut=do4DSeeding and timingSeedingConfig[0],
+        doubletTimeCoeffCut=timingSeedingConfig[1],
         deltaR=(deltaRMin, deltaRMax),
         deltaRBottomSP=(deltaRMinSP, deltaRMaxBottomSP),
         deltaRTopSP=(deltaRMinSP, deltaRMaxTopSP),
@@ -566,6 +568,8 @@ def itkSeedingAlgConfig(
         maxSeedsPerSpMConf=maxSeedsPerSpMConf,
         maxQualitySeedsPerSpMConf=maxQualitySeedsPerSpMConf,
         useDeltaRorTopRadius=useDeltaRorTopRadius,
+        applyTripletTimeChi2Cut=do4DSeeding and timingSeedingConfig[2],
+        tripletTimeChi2Cut=timingSeedingConfig[3]
     )
     spacePointGridConfigArg = SpacePointGridConfigArg(
         rMax=rMaxGridConfig,

@@ -79,6 +79,9 @@ struct SeedFilterConfig {
   std::size_t maxQualitySeedsPerSpMConf =
       std::numeric_limits<std::size_t>::max();
 
+  /// 
+  bool applyTripletTimeChi2Cut = false;
+  float tripletTimeChi2Cut = 25.0;
   /// Other parameters
 
   /// Use deltaR between top and middle SP instead of top radius to search for

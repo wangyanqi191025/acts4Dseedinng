@@ -58,8 +58,10 @@ class SpacePointContainer {
   float x_impl(std::size_t idx) const;
   float y_impl(std::size_t idx) const;
   float z_impl(std::size_t idx) const;
+  std::optional<float> t_impl(std::size_t idx) const;
   float varianceR_impl(std::size_t idx) const;
   float varianceZ_impl(std::size_t idx) const;
+  std::optional<float> varianceT_impl(std::size_t idx) const;
 
   const ValueType& get_impl(std::size_t idx) const { return storage()[idx]; }
 
@@ -104,6 +106,11 @@ inline float SpacePointContainer<collection_t>::z_impl(std::size_t idx) const {
 }
 
 template <typename collection_t>
+inline std::optional<float> SpacePointContainer<collection_t>::t_impl(std::size_t idx) const {
+  return storage()[idx]->t();
+}
+
+template <typename collection_t>
 inline float SpacePointContainer<collection_t>::varianceR_impl(
     std::size_t idx) const {
   return storage()[idx]->varianceR();
@@ -113,6 +120,12 @@ template <typename collection_t>
 inline float SpacePointContainer<collection_t>::varianceZ_impl(
     std::size_t idx) const {
   return storage()[idx]->varianceZ();
+}
+
+template <typename collection_t>
+inline std::optional<float> SpacePointContainer<collection_t>::varianceT_impl(
+    std::size_t idx) const {
+  return storage()[idx]->varianceT();
 }
 
 template <typename collection_t>

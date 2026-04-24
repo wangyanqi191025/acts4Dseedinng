@@ -34,6 +34,8 @@
 #include "ActsExamples/Io/Root/RootPropagationStepsWriter.hpp"
 #include "ActsExamples/Io/Root/RootPropagationSummaryWriter.hpp"
 #include "ActsExamples/Io/Root/RootSeedWriter.hpp"
+#include "ActsExamples/Io/Root/RootSeedAnaWriter.hpp"
+#include "ActsExamples/Io/Root/RootSeedEventAnaWriter.hpp"
 #include "ActsExamples/Io/Root/RootSimHitWriter.hpp"
 #include "ActsExamples/Io/Root/RootSpacepointWriter.hpp"
 #include "ActsExamples/Io/Root/RootTrackParameterWriter.hpp"
@@ -275,6 +277,16 @@ void addOutput(Context& ctx) {
   ACTS_PYTHON_DECLARE_WRITER(ActsExamples::RootSeedWriter, mex,
                              "RootSeedWriter", inputSeeds, writingMode,
                              filePath, fileMode, treeName);
+
+  ACTS_PYTHON_DECLARE_WRITER(ActsExamples::RootSeedAnaWriter, mex,
+                             "RootSeedAnaWriter", inputSeeds, writingMode,
+                             filePath, fileMode, treeName, 
+                             inputTrackParameters, inputSimHits, inputMeasurementParticlesMap, inputMeasurementSimHitsMap);
+
+  ACTS_PYTHON_DECLARE_WRITER(ActsExamples::RootSeedEventAnaWriter, mex,
+                             "RootSeedEventAnaWriter", inputTrackParameters, inputSimSeeds, inputSimHits,
+                             inputMeasurementParticlesMap,
+                             inputMeasurementSimHitsMap, fileName, outputDir);
 
   ACTS_PYTHON_DECLARE_WRITER(ActsExamples::RootSimHitWriter, mex,
                              "RootSimHitWriter", inputSimHits, filePath,

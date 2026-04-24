@@ -51,6 +51,16 @@ void SeedFinder<external_spacepoint_t, grid_t, platform_t>::createSeedsForGroup(
         "SeedFinderOptions not in ACTS internal units in SeedFinder");
   }
 
+  // std::cout<<"Number of bottom space points: "<<bottomSPsIdx.size()<<std::endl;
+  // std::cout<<"Number of top space points: "<<topSPsIdx.size()<<std::endl;
+  // std::cout<<"middleSPsIdx: "<<middleSPsIdx<<std::endl;
+  
+  // ACTS_INFO(">>>>>>>>>>>>>>>>>>> Processing SeedFinder::createSeedsForGroup >>>>>>>>>>>>>>>>>>>");
+  // ACTS_INFO("Number of bottom space points: "
+  //             << bottomSPsIdx.size()
+  //             << ", top space points: " << topSPsIdx.size()
+  //             << ", middleSPsIdx " << middleSPsIdx);
+
   // This is used for seed filtering later
   const std::size_t max_num_seeds_per_spm =
       m_config.seedFilter->getSeedFilterConfig().maxSeedsPerSpMConf;
@@ -149,6 +159,7 @@ void SeedFinder<external_spacepoint_t, grid_t, platform_t>::createSeedsForGroup(
 
     // apply cut on the number of top SP if seedConfirmation is true
     SeedFilterState seedFilterState;
+    // ACTS_VERBOSE("is seedConfirmation enabled? " << m_config.seedConfirmation);
     if (m_config.seedConfirmation) {
       // check if middle SP is in the central or forward region
       SeedConfirmationRangeConfig seedConfRange =
@@ -244,8 +255,17 @@ SeedFinder<external_spacepoint_t, grid_t, platform_t>::getCompatibleDoublets(
   const float xM = mediumSP.x();
   const float yM = mediumSP.y();
   const float zM = mediumSP.z();
+  const std::optional<float> tM = mediumSP.t();
+  std::optional<float> t0M = std::nullopt;
+  if(tM.has_value()) {
+    // t0M is defined as t - sqrt(r^2 + z^2)
+    // this is the time at which the particle would have been at the origin
+    // of the coordinate system
+    t0M = tM.value() - std::sqrt(rM*rM + zM*zM);
+  }
   const float varianceRM = mediumSP.varianceR();
   const float varianceZM = mediumSP.varianceZ();
+  const std::optional<float> varianceTM = mediumSP.varianceT();
 
   float vIPAbs = 0;
   if (m_config.interactionPointCut) {
@@ -290,6 +310,36 @@ SeedFinder<external_spacepoint_t, grid_t, platform_t>::getCompatibleDoublets(
 
     for (; min_itr != otherSPs.end(); ++min_itr) {
       const external_spacepoint_t* otherSP = *min_itr;
+      std::optional<float> otherSPtime = otherSP->t();
+      std::optional<float> otherSPtimeVar = otherSP->varianceT();
+      std::optional<float> otherSPt0 = std::nullopt;
+ACTS_VERBOSE("m_config.applyDoubletTimeCut: "<<m_config.applyDoubletTimeCut <<", m_config.doubletTimeCoeffCut: "<<m_config.doubletTimeCoeffCut);
+      // 2.7718 for 0.05 (have times sqrt 2
+      // 3.6428 for 0.01 (have times sqrt 2
+      // 4.6535 for 0.001 (have times sqrt 2
+      // 5.5021 for 0.0001
+      // 6.2468 for 0.00001
+      if (otherSPtime.has_value()) 
+      {
+        otherSPt0 = otherSPtime.value() - std::sqrt(otherSP->radius() * otherSP->radius() + otherSP->z() * otherSP->z());
+      }
+
+      // std::cout<<"middleSP has time: "<<tM.has_value()<<" , otherSP has time: "<<otherSPtime.has_value()<<std::endl;
+      // // std::cout<<"middleSP time: "<<tM.value()<<" , otherSP time: "<<otherSPtime.value()<<std::endl;
+      // // std::cout<<"middleSP t0: "<<t0M.value()<<" , otherSP t0: "<<otherSPt0.value()<<std::endl;
+      // std::cout<<"middleSP time: "<<tM.value_or(0)<<" , otherSP time: "<<otherSPtime.value_or(0)<<std::endl;
+      // std::cout<<"middleSP t0: "<<t0M.value_or(0)<<" , otherSP t0: "<<otherSPt0.value_or(0)<<std::endl;
+      // std::cout<<"middleSP time variance: "<<varianceTM.value_or(0.0f)<<" , otherSP time variance: "<<otherSPtimeVar.value_or(0.0f)<<std::endl;
+      // add time filter
+      if(tM.has_value() and otherSPtime.has_value() and m_config.applyDoubletTimeCut) {
+        // if time difference is too big, try next SP in bin
+        if (std::abs(t0M.value() - otherSPt0.value()) > m_config.doubletTimeCoeffCut * std::sqrt((varianceTM.value() + otherSPtimeVar.value())/2.0)) 
+        {
+          // std::cout<<"<<<<<<<<<<<<<<<< new other SP <<<<<<<<<<<<<<<<<<"<<std::endl;
+          // std::cout<<"t0 difference too big: "<<std::abs(t0M.value() - otherSPt0.value())<<" > "<<timeCutCoeff <<"*" <<std::sqrt((varianceTM.value() + otherSPtimeVar.value())/2.0)<<std::endl;
+          continue;
+        }
+      }
 
       if constexpr (isBottomCandidate) {
         deltaR = (rM - otherSP->radius());

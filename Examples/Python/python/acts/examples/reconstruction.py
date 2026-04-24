@@ -51,6 +51,8 @@ SeedFinderConfigArg = namedtuple(
         "seedConfirmation",
         "centralSeedConfirmationRange",
         "forwardSeedConfirmationRange",
+        "applyDoubletTimeCut",
+        "doubletTimeCoeffCut",
         "deltaR",  # (min,max)
         "deltaRBottomSP",  # (min,max)
         "deltaRTopSP",  # (min,max)
@@ -59,7 +61,7 @@ SeedFinderConfigArg = namedtuple(
         "r",  # (min,max)
         "z",  # (min,max)
     ],
-    defaults=[None] * 18 + [(None, None)] * 7,
+    defaults=[None] * 20 + [(None, None)] * 7,
 )
 SeedFinderOptionsArg = namedtuple(
     "SeedFinderOptions", ["beamPos", "bFieldInZ"], defaults=[(None, None), None]
@@ -79,8 +81,10 @@ SeedFilterConfigArg = namedtuple(
         "maxQualitySeedsPerSpMConf",
         "useDeltaRorTopRadius",
         "deltaRMin",
+        "applyTripletTimeChi2Cut",
+        "tripletTimeChi2Cut",
     ],
-    defaults=[None] * 11,
+    defaults=[None] * 13,
 )
 
 SpacePointGridConfigArg = namedtuple(
@@ -509,6 +513,32 @@ def addSeeding(
                 logLevel,
             )
 
+            # add the ROOT seed writer
+            # s.addWriter(
+            #     acts.examples.RootSeedAnaWriter(
+            #         level=logLevel,
+            #         inputSeeds=seeds,
+            #         filePath=str(outputDirRoot / "seeds.root"),
+            #         writingMode="all", # as long as it's not 'small' 
+            #         inputTrackParameters=parEstimateAlg.config.outputTrackParameters,
+            #         inputSimHits="simhits",
+            #         inputMeasurementParticlesMap="measurement_particles_map",
+            #         inputMeasurementSimHitsMap="measurement_simhits_map",
+            #     )
+            # )
+            s.addWriter(
+                acts.examples.RootSeedEventAnaWriter(
+                    level=logLevel,
+                    inputTrackParameters=parEstimateAlg.config.outputTrackParameters,
+                    inputSimSeeds=seeds,
+                    inputSimHits="simhits",
+                    inputMeasurementParticlesMap="measurement_particles_map",
+                    inputMeasurementSimHitsMap="measurement_simhits_map",
+                    outputDir=str(outputDirRoot),
+                    fileName=str(f"MySeed.csv"),
+                )
+            )
+
         if outputDirCsv is not None:
             outputDirCsv = Path(outputDirCsv)
 
@@ -666,7 +696,6 @@ def addStandardSeeding(
     For parameters description see addSeeding
     """
     logLevel = acts.examples.defaultLogging(sequence, logLevel)()
-
     seedFinderConfig = acts.SeedFinderConfig(
         **acts.examples.defaultKWArgs(
             rMin=seedFinderConfigArg.r[0],
@@ -716,6 +745,8 @@ def addStandardSeeding(
             seedConfirmation=seedFinderConfigArg.seedConfirmation,
             centralSeedConfirmationRange=seedFinderConfigArg.centralSeedConfirmationRange,
             forwardSeedConfirmationRange=seedFinderConfigArg.forwardSeedConfirmationRange,
+            applyDoubletTimeCut=seedFinderConfigArg.applyDoubletTimeCut,
+            doubletTimeCoeffCut=seedFinderConfigArg.doubletTimeCoeffCut,
         ),
     )
     seedFinderOptions = acts.SeedFinderOptions(
@@ -750,6 +781,8 @@ def addStandardSeeding(
             maxSeedsPerSpMConf=seedFilterConfigArg.maxSeedsPerSpMConf,
             maxQualitySeedsPerSpMConf=seedFilterConfigArg.maxQualitySeedsPerSpMConf,
             useDeltaRorTopRadius=seedFilterConfigArg.useDeltaRorTopRadius,
+            applyTripletTimeChi2Cut=seedFilterConfigArg.applyTripletTimeChi2Cut,
+            tripletTimeChi2Cut=seedFilterConfigArg.tripletTimeChi2Cut,
         )
     )
 

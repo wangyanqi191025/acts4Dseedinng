@@ -141,10 +141,12 @@ class SpacePointContainer {
   float x(const std::size_t n) const;
   float y(const std::size_t n) const;
   float z(const std::size_t n) const;
+  std::optional<float> t(const std::size_t n) const;
   float phi(const std::size_t n) const;
   float radius(const std::size_t n) const;
   float varianceR(const std::size_t n) const;
   float varianceZ(const std::size_t n) const;
+  std::optional<float> varianceT(const std::size_t n) const;
 
   const Acts::Vector3& topStripVector(const std::size_t n) const;
   const Acts::Vector3& bottomStripVector(const std::size_t n) const;

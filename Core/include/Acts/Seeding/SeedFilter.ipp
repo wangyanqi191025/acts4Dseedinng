@@ -268,7 +268,17 @@ void SeedFilter<external_spacepoint_t>::filterSeeds_1SpFixed(
   if (m_experimentCuts != nullptr) {
     candidates = m_experimentCuts->cutPerMiddleSP(std::move(candidates));
   }
+ACTS_VERBOSE("m_cfg.applyTripletTimeChi2Cut: "<<m_cfg.applyTripletTimeChi2Cut<<" , m_config.tripletTimeChi2Cut: "<<m_cfg.tripletTimeChi2Cut);
 
+                                              // 5.991464547107982 for 0.05
+                                              // 9.210340371976182 for 0.01
+                                              // 13.815510557964274 for 0.001
+                                              // 18.420680743952364 for 0.0001
+                                              // 23.025850929940457 for 0.00001
+  // ACTS_VERBOSE("Filtering seeds for 1SpFixed with "
+  //              << candidates.size() << " candidates"
+  //               << " and " << numQualitySeeds << " quality seeds."
+  //              << " Max seeds per SpM: " << m_cfg.maxSeedsPerSpM);
   unsigned int maxSeeds = candidates.size();
 
   if (maxSeeds > m_cfg.maxSeedsPerSpM) {
@@ -282,6 +292,12 @@ void SeedFilter<external_spacepoint_t>::filterSeeds_1SpFixed(
   for (const auto& [bottom, medium, top, bestSeedQuality, zOrigin,
                     qualitySeed] : candidates) {
     // stop if we reach the maximum number of seeds
+    // ACTS_VERBOSE("Considering seed: [b=" << bottom->index()
+    //                                 << ", m=" << medium->index()
+    //                                 << ", t=" << top->index()
+    //                                 << "], quality=" << bestSeedQuality
+    //                                 << ", vertexZ=" << zOrigin
+    //                                 << ", qualitySeed=" << qualitySeed);
     if (numTotalSeeds >= maxSeeds) {
       break;
     }
@@ -306,7 +322,51 @@ void SeedFilter<external_spacepoint_t>::filterSeeds_1SpFixed(
     Acts::Seed<external_spacepoint_t> seed{*bottom, *medium, *top};
     seed.setVertexZ(zOrigin);
     seed.setQuality(bestSeedQuality);
-
+    ACTS_VERBOSE(" seed bottom sp index: " << bottom->index()
+                                    << " x: " << bottom->x() << " y: " << bottom->y() << " z: " << bottom->z() << " t: " << bottom->t().value_or(99999)
+                                    << " middle sp index: " << medium->index()
+                                    << " x: " << medium->x() << " y: " << medium->y() << " z: " << medium->z() << " t: " << medium->t().value_or(99999)
+                                    << " top sp index: " << top->index()
+                                    << " x: " << top->x() << " y: " << top->y() << " z: " << top->z() << " t: " << top->t().value_or(99999));
+    if (m_cfg.applyTripletTimeChi2Cut and bottom->t().has_value() and medium->t().has_value() and top->t().has_value()) 
+    {
+      const float bottomT0 = bottom->t().value() - std::sqrt(bottom->radius() * bottom->radius() + bottom->z() * bottom->z());
+      const float middleT0 = medium->t().value() - std::sqrt(medium->radius() * medium->radius() + medium->z() * medium->z());
+      const float topT0 = top->t().value() - std::sqrt(top->radius() * top->radius() + top->z() * top->z());
+      const float meanT0 = (bottomT0 + middleT0 + topT0) / 3.;
+      const float meanVarT = (bottom->varianceT().value() + medium->varianceT().value() + top->varianceT().value()) / 3.;
+      const float s2_t0 = ((bottomT0 - meanT0) * (bottomT0 - meanT0) +
+                              (middleT0 - meanT0) * (middleT0 - meanT0) +
+                              (topT0 - meanT0) * (topT0 - meanT0)) /
+                             2.;
+      const float chi2_t0 = 2 * s2_t0 / (meanVarT );
+      ACTS_VERBOSE(" seed bottom t0: " << bottomT0
+                                    << " middle t0: " << middleT0
+                                    << " top t0: " << topT0
+                                    << " mean t0: " << meanT0
+                                    << " mean var t: " << meanVarT
+                                    << " s2 t0: " << s2_t0
+                                    << " chi2 t0: " << chi2_t0);
+      if (chi2_t0 > m_cfg.tripletTimeChi2Cut) 
+      {
+        ACTS_INFO(" seed bottom sp index: " << bottom->index()
+                                    << " x: " << bottom->x() << " y: " << bottom->y() << " z: " << bottom->z() << " t: " << bottom->t().value_or(99999)
+                                    << " middle sp index: " << medium->index()
+                                    << " x: " << medium->x() << " y: " << medium->y() << " z: " << medium->z() << " t: " << medium->t().value_or(99999)
+                                    << " top sp index: " << top->index()
+                                    << " x: " << top->x() << " y: " << top->y() << " z: " << top->z() << " t: " << top->t().value_or(99999));
+    
+        ACTS_INFO(" seed bottom t0: " << bottomT0
+                                    << " middle t0: " << middleT0
+                                    << " top t0: " << topT0
+                                    << " mean t0: " << meanT0
+                                    << " mean var t: " << meanVarT
+                                    << " s2 t0: " << s2_t0
+                                    << " chi2 t0: " << chi2_t0);
+        ACTS_INFO(" seed rejected due to time chi2 cut: " << chi2_t0 << " > " << m_cfg.tripletTimeChi2Cut);
+        continue;
+      }
+    }
     ACTS_VERBOSE("Adding seed: [b=" << bottom->index() << ", m="
                                     << medium->index() << ", t=" << top->index()
                                     << "], quality=" << bestSeedQuality

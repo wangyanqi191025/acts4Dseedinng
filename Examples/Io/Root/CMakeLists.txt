@@ -11,6 +11,8 @@ add_library(
     src/RootPropagationStepsWriter.cpp
     src/RootPropagationSummaryWriter.cpp
     src/RootSeedWriter.cpp
+    src/RootSeedAnaWriter.cpp
+    src/RootSeedEventAnaWriter.cpp
     src/RootSimHitWriter.cpp
     src/RootSimHitReader.cpp
     src/RootSpacepointWriter.cpp

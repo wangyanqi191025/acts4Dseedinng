@@ -71,7 +71,8 @@ void addTrackFinding(Context& ctx) {
         compatSeedWeight, deltaRMin, maxSeedsPerSpM, compatSeedLimit,
         seedConfirmation, centralSeedConfirmationRange,
         forwardSeedConfirmationRange, useDeltaRorTopRadius, seedWeightIncrement,
-        numSeedIncrement, maxSeedsPerSpMConf, maxQualitySeedsPerSpMConf);
+        numSeedIncrement, maxSeedsPerSpMConf, maxQualitySeedsPerSpMConf, applyTripletTimeChi2Cut,
+        tripletTimeChi2Cut);
     patchKwargsConstructor(c);
   }
 
@@ -91,7 +92,8 @@ void addTrackFinding(Context& ctx) {
         deltaRMiddleMinSPRange, deltaRMiddleMaxSPRange, rRangeMiddleSP,
         rMinMiddle, rMaxMiddle, binSizeR, seedConfirmation,
         centralSeedConfirmationRange, forwardSeedConfirmationRange,
-        useDetailedDoubleMeasurementInfo);
+        useDetailedDoubleMeasurementInfo, applyDoubletTimeCut,
+        doubletTimeCoeffCut);
     patchKwargsConstructor(c);
   }
   {

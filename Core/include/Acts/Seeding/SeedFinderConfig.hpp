@@ -188,6 +188,11 @@ struct SeedFinderConfig {
   /// strip modules
   float toleranceParam = 1.1 * Acts::UnitConstants::mm;
 
+  ///
+  bool applyDoubletTimeCut = false;
+  float doubletTimeCoeffCut = 5.0;
+
+
   // Delegate to apply experiment specific cuts during doublet finding
   Delegate<bool(float /*bottomRadius*/, float /*cotTheta*/)> experimentCuts{
       DelegateFuncTag<&noopExperimentCuts>{}};

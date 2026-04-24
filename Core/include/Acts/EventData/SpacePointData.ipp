@@ -25,6 +25,11 @@ inline float SpacePointData::z(const std::size_t idx) const {
   return m_z[idx];
 }
 
+inline std::optional<float> SpacePointData::t(const std::size_t idx) const {
+  assert(idx < m_t.size());
+  return m_t[idx];
+}
+
 inline float SpacePointData::radius(const std::size_t idx) const {
   assert(idx < m_radius.size());
   return m_radius[idx];
@@ -45,6 +50,11 @@ inline float SpacePointData::varianceR(const std::size_t idx) const {
   return m_varianceR[idx];
 }
 
+inline std::optional<float> SpacePointData::varianceT(const std::size_t idx) const {
+  assert(idx < m_varianceT.size());
+  return m_varianceT[idx];
+}
+
 inline void SpacePointData::setX(const std::size_t idx, const float value) {
   assert(idx < m_x.size());
   m_x[idx] = value;
@@ -58,6 +68,11 @@ inline void SpacePointData::setY(const std::size_t idx, const float value) {
 inline void SpacePointData::setZ(const std::size_t idx, const float value) {
   assert(idx < m_z.size());
   m_z[idx] = value;
+}
+
+inline void SpacePointData::setT(const std::size_t idx, const std::optional<float> value) {
+  assert(idx < m_t.size());
+  m_t[idx] = value;
 }
 
 inline void SpacePointData::setRadius(const std::size_t idx,
@@ -81,6 +96,12 @@ inline void SpacePointData::setVarianceR(const std::size_t idx,
                                          const float value) {
   assert(idx < m_varianceR.size());
   m_varianceR[idx] = value;
+}
+
+inline void SpacePointData::setVarianceT(const std::size_t idx,
+                                         const std::optional<float> value) {
+  assert(idx < m_varianceT.size());
+  m_varianceT[idx] = value;
 }
 
 inline bool SpacePointData::hasDynamicVariable() const {
@@ -141,10 +162,12 @@ inline void SpacePointData::resize(const std::size_t n, bool resizeDynamic) {
   m_x.resize(n, 0.f);
   m_y.resize(n, 0.f);
   m_z.resize(n, 0.f);
+  m_t.resize(n, std::nullopt);
   m_radius.resize(n, 0.f);
   m_phi.resize(n, 0.f);
   m_varianceZ.resize(n, 0.f);
   m_varianceR.resize(n, 0.f);
+  m_varianceT.resize(n, std::nullopt);
 
   if (resizeDynamic) {
     m_topStripVector.resize(n, {0, 0, 0});
@@ -158,10 +181,12 @@ inline void SpacePointData::clear() {
   m_x.clear();
   m_y.clear();
   m_z.clear();
+  m_t.clear();
   m_radius.clear();
   m_phi.clear();
   m_varianceZ.clear();
   m_varianceR.clear();
+  m_varianceT.clear();
   // dynamic variables
   m_topStripVector.clear();
   m_bottomStripVector.clear();
